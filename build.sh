@@ -7,7 +7,7 @@ source "$ROOT/versions.env"
 BUILD="$ROOT/build"
 DIST="$ROOT/dist"
 OUT="$BUILD/src/out/macos-arm64"
-FRAMEWORK="$OUT/WebRTC.framework"
+FRAMEWORK="$BUILD/WebRTC.framework"
 GN_ARGS='target_os="mac" target_cpu="arm64" is_debug=false is_component_build=false
 rtc_include_tests=false rtc_enable_objc_symbol_export=true rtc_libvpx_build_vp9=true
 rtc_system_openh264=true rtc_use_h265=true rtc_ios_use_opengl_rendering=true
@@ -33,7 +33,7 @@ checkout() {
   || fail "Xcode $XCODE_VERSION is required. Name it in DEVELOPER_DIR."
 
 mkdir -p "$BUILD"
-rm -rf "$DIST" "$OUT"
+rm -rf "$DIST" "$OUT" "$FRAMEWORK"
 mkdir -p "$DIST"
 
 echo "== Fetching WebRTC $WEBRTC_COMMIT"
@@ -60,6 +60,7 @@ gn gen "$OUT" --args="${GN_ARGS//$'\n'/ }"
 ninja -C "$OUT" mac_framework_objc
 
 echo "== Repairing the bundle"
+cp -RP "$OUT/WebRTC.framework" "$FRAMEWORK"
 # Google's Mac target stages only the umbrella header: https://github.com/stasel/WebRTC/issues/132
 cp "$OUT/gen/sdk/WebRTC.framework/Headers/"*.h "$FRAMEWORK/Versions/A/Headers/"
 # It also puts the privacy manifest into a second Versions folder inside the first.
